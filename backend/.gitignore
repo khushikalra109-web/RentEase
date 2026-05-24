@@ -1,0 +1,7 @@
+# Frontend .gitignore
+.DS_Store
+dist
+dist-ssr
+node_modules
+.env.local
+*.local

@@ -9,11 +9,27 @@ connectDB();
 
 const app = express();
 
+// Allowed Origins
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'https://rent-ease-sigma.vercel.app',
+];
+
 // Middleware
-app.use(cors({
-  origin: process.env.CORS_ORIGIN || ['http://localhost:5173', 'http://localhost:5174'],
-  credentials: true,
-}));
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('CORS not allowed'));
+      }
+    },
+    credentials: true,
+  })
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -24,12 +40,15 @@ app.use('/api/properties', require('./routes/propertyRoutes'));
 app.use('/api/bookings', require('./routes/bookingRoutes'));
 app.use('/api/wishlist', require('./routes/wishlistRoutes'));
 
-// Health check route
+// Health Check
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ success: true, message: 'Server is running' });
+  res.status(200).json({
+    success: true,
+    message: 'Server is running',
+  });
 });
 
-// 404 handler
+// 404 Route
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -37,17 +56,18 @@ app.use((req, res) => {
   });
 });
 
-// Error handler
+// Error Handler
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  console.error('Error:', err.message);
+
   res.status(err.status || 500).json({
     success: false,
-    message: err.message || 'Internal server error',
+    message: err.message || 'Internal Server Error',
   });
 });
 
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+  console.log(`🚀 Server running on port ${PORT}`);
 });
